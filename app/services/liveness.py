@@ -69,8 +69,21 @@ class LivenessResult:
 
 
 def passive_liveness_score(face_bgr: np.ndarray) -> float:
-    """Run BLE on a single face crop and return the fused score in [0, 1]."""
-    return ble_analyze(face_bgr).score
+    """Run BLE and log the individual signal scores for diagnostics."""
+    result = ble_analyze(face_bgr)
+
+    log.info(
+        "ble_diagnostics",
+        score=result.score,
+        threshold=result.threshold,
+        hsv_variance=result.signals.hsv_variance,
+        lbp_entropy=result.signals.lbp_entropy,
+        fft_ratio=result.signals.fft_ratio,
+        skin_density=result.signals.skin_density,
+        gradient_variance=result.signals.gradient_variance,
+    )
+
+    return result.score
 
 
 # ---------- active (MediaPipe blink count) ----------

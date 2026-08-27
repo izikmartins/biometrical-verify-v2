@@ -3,6 +3,8 @@ services:
     build: .
     image: biometrical-verify:dev
     env_file: .env
+    environment:
+      TF_USE_LEGACY_KERAS: "1"
     depends_on:
       db:
         condition: service_healthy
@@ -22,6 +24,8 @@ services:
     build: .
     image: biometrical-verify:dev
     env_file: .env
+    environment:
+      TF_USE_LEGACY_KERAS: "1"
     depends_on:
       - redis
       - db

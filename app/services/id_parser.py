@@ -8,6 +8,7 @@ a commercial doc-verification API (Onfido, Veriff, Jumio).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -48,11 +49,25 @@ def glare_ratio(gray: np.ndarray, thr: int = 245) -> float:
 
 
 def has_frontal_face(img_bgr: np.ndarray) -> bool:
-    cascade = cv2.CascadeClassifier(
-        cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+    cascade_path = (
+        Path(__file__).resolve().parents[2]
+        / "models"
+        / "haarcascade_frontalface_default.xml"
     )
+
+    cascade = cv2.CascadeClassifier(str(cascade_path))
+
+    if cascade.empty():
+        raise RuntimeError(f"Could not load face cascade: {cascade_path}")
+
     gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
-    faces = cascade.detectMultiScale(gray, 1.1, 4, minSize=(50, 50))
+    faces = cascade.detectMultiScale(
+        gray,
+        1.1,
+        4,
+        minSize=(50, 50),
+    )
+
     return len(faces) > 0
 
 

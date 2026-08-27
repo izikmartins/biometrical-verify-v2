@@ -18,6 +18,7 @@ ENV PYTHONUNBUFFERED=1 \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
+    libopencv-dev \
     curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
@@ -30,8 +31,12 @@ COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini .
 COPY scripts ./scripts
+COPY models ./models
 
-RUN useradd --create-home --uid 1000 bio && chown -R bio:bio /srv
+RUN useradd --create-home --uid 1000 bio \
+    && mkdir -p /home/bio/.deepface/weights \
+    && chown -R bio:bio /srv /home/bio
+
 USER bio
 
 EXPOSE 8000
